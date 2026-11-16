@@ -7,7 +7,7 @@ use App\Http\Middleware\SaveBackUrl;
 use Illuminate\Support\Facades\Route;
 
 //пути для обычного пользователя
-Route::get('/', [Controller::class, 'index'])->name('index');
+Route::get('/', [HomeController::class, 'index'])->name('index');
 Route::get('/authorization', [HomeController::class, 'authorization'])->name('authorization');
 Route::post('/login', [HomeController::class, 'login'])->name('login');
 Route::get('/registration', [HomeController::class, 'registration'])->name('registration');
@@ -21,6 +21,7 @@ Route::get('/admin/category', [AdminController::class, 'category'])->name('admin
 Route::get('/admin/point', [AdminController::class, 'point'])->name('admin.points');
 Route::get('/admin/addon', [AdminController::class, 'addons'])->name('admin.addons');
 Route::get('/admin/employee', [AdminController::class, 'employee'])->name('admin.employee');
+Route::get('/admin/product', [AdminController::class, 'product'])->name('admin.products');
 
 //пути для админа, только страницы с формами, для кнопки назад!!
 Route::middleware([SaveBackUrl::class])->group(function () {
@@ -35,6 +36,9 @@ Route::middleware([SaveBackUrl::class])->group(function () {
 
     Route::get('/admin/employee/form_add', [AdminController::class, 'form_employee'])->name('form_employee');
     Route::get('/admin/employee/{id}/edit', [AdminController::class, 'edit_employee'])->name('admin.employee.edit');
+
+    Route::get('/admin/product/form_add', [AdminController::class, 'form_product'])->name('form_product');
+    Route::get('/admin/product/{id}/edit', [AdminController::class, 'edit_product'])->name('admin.product.edit');
 
 });
 
@@ -57,3 +61,9 @@ Route::delete('/admin/addon/{id}', [AdminController::class, 'delete_addon'])->na
 Route::post('/admin/employee', [AdminController::class, 'add_employee'])->name('admin.employee.store');
 Route::put('/admin/employee/{id}', [AdminController::class, 'update_employee'])->name('admin.employee.update');
 Route::delete('/admin/employee/{id}', [AdminController::class, 'delete_employee'])->name('admin.employee.delete');
+
+//пути для админа, запрос CRUD системы для продуктов
+Route::post('/admin/product', [AdminController::class, 'add_product'])->name('admin.product.store');
+Route::put('/admin/product/{id}', [AdminController::class, 'update_product'])->name('admin.product.update');
+Route::delete('/admin/product/{id}', [AdminController::class, 'delete_product'])->name('admin.product.delete');
+

@@ -18,7 +18,10 @@
            class="sidebar-item {{ request()->routeIs('admin.addons', 'form_addon', 'admin.addon.*') ? 'active' : '' }}">
             Список дополнений
         </a>
-        <a href="#" class="sidebar-item">Список товаров</a>
+        <a href="{{ route('admin.products') }}"
+           class="sidebar-item {{ request()->routeIs('admin.products', 'form_product', 'admin.product.*') ? 'active' : '' }}">
+            Список продуктов
+        </a>
         <a href="#" class="sidebar-item">Поступившие заказы</a>
 
         <a href="{{ route('admin.points') }}"

@@ -8,8 +8,11 @@ use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Point;
 use App\Models\User;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+
 
 class AdminController extends Controller
 {
@@ -377,4 +380,172 @@ class AdminController extends Controller
         return redirect()->route('admin.employee')->with('success', 'Сотрудник успешно удален!');
     }
 
+     public function product()
+    {
+        $products = DB::table('products')
+            ->join('categories', 'category_id', '=', 'categories.id')
+            ->select('products.*', 'categories.category_name as category_name')
+            ->get();
+        return view('admin.products', compact('products'));
+    }
+
+    public function form_product()
+    {
+        $categories = Category::all();
+        return view('admin.form_add_product', compact('categories'));
+    }
+
+    public function add_product(Request $request)
+    {
+        $request->validate([
+            'name_product' => [
+                'required',
+                'string',
+                'max:250',
+                'min:5',
+                'regex:/^[а-яёА-ЯЁ\s]+$/u'
+            ],
+            'img_product' => [
+                'required',
+                'image',
+                'mimes:jpeg,png,jpg,gif,svg,webp',
+                'max:2048'
+            ],
+            'description' => [
+                'required',
+                'string',
+                'max:1000',
+                'min:5',
+                'regex:/^[а-яёА-ЯЁ\s]+$/u'
+            ],
+            'price' => [
+                'required',
+                'numeric',
+                'min:0'
+            ],
+            'category_id' => [
+                'required'
+            ]
+        ],
+        [
+            'required' => "Данное поле должно быть заполнено",
+            'name_product.max' => "Максимальное количество символов для имени 250 символов",
+            'name_product.min' => "Минимальное количество символов для имени 5 символов",
+            'name_product.regex' => "Поле не соответсвует шаблону: кириллица и пробелы",
+            'img_product.image' => "Файл должен быть изображением",
+            'img_product.mimes' => "Допустимые форматы: jpeg, png, jpg, gif, svg, webp",
+            'img_product.max' => "Размер картинки не должен превышать 2 МБ",
+            'description.max' => "Максимальное количество символов для описания 1000 символов",
+            'description.min' => "Минимальное количество символов для описания 5 символов",
+            'description.regex' => "Поле не соответсвует шаблону: кириллица и пробелы",
+            'price.required' => "Данное поле должно быть заполнено",
+            'price.numeric' => "Цена должна быть числом",
+            'category_id.required' => "Данное поле должно быть заполнено"
+        ]);
+
+        $imagePath = $request->file('img_product')->store('public/images');
+
+        Product::create([
+            'name_product' => $request->name_product,
+            'img_product' => Storage::url($imagePath),
+            'description' => $request->description,
+            'price' => $request->price,
+            'category_id' => $request->category_id
+        ]);
+
+        return redirect()->route('admin.products')->with('success', 'Продукт успешно добавлен!');
+    }
+
+      public function edit_product($id)
+    {
+        $product = Product::findOrFail($id);
+        $categories = Category::all();
+        return view('admin.form_edit_product', compact('product', 'categories'));
+    }
+
+
+    public function update_product(Request $request, $id)
+    {
+        $request->validate([
+            'name_product' => [
+                'required',
+                'string',
+                'max:250',
+                'min:5',
+                'regex:/^[а-яёА-ЯЁ\s]+$/u'
+            ],
+            'img_product' => [
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,gif,svg,webp',
+                'max:2048'
+            ],
+            'description' => [
+                'required',
+                'string',
+                'max:1000',
+                'min:5',
+                'regex:/^[а-яёА-ЯЁ\s]+$/u'
+            ],
+            'price' => [
+                'required',
+                'numeric',
+                'min:0'
+            ],
+            'category_id' => [
+                'required'
+            ]
+        ],
+        [
+            'required' => "Данное поле должно быть заполнено",
+            'name_product.max' => "Максимальное количество символов для имени 250 символов",
+            'name_product.min' => "Минимальное количество символов для имени 5 символов",
+            'name_product.regex' => "Поле не соответсвует шаблону: кириллица и пробелы",
+            'img_product.image' => "Файл должен быть изображением",
+            'img_product.mimes' => "Допустимые форматы: jpeg, png, jpg, gif, svg, webp",
+            'img_product.max' => "Размер картинки не должен превышать 2 МБ",
+            'description.max' => "Максимальное количество символов для описания 1000 символов",
+            'description.min' => "Минимальное количество символов для описания 5 символов",
+            'description.regex' => "Поле не соответсвует шаблону: кириллица и пробелы",
+            'price.required' => "Данное поле должно быть заполнено",
+            'category_id.required' => "Данное поле должно быть заполнено",
+            'price.numeric' => "Цена должна быть числом"
+        ]);
+
+        $product = Product::findOrFail($id);
+
+        $data = [
+            'name' => $request->name_product,
+            'description' => $request->description,
+            'price' => $request->price,
+            'category_id' => $request->category_id,
+        ];
+
+        if ($request->hasFile('img_product')) {
+            if ($product->image) {
+                $oldPath = str_replace('/storage/', 'public/', $product->image);
+                Storage::delete($oldPath);
+            }
+
+            $imagePath = $request->file('img_product')->store('public/images');
+            $data['img_product'] = Storage::url($imagePath);
+        }
+
+        $product->update($data);
+
+        return redirect()->route('admin.products')->with('success', 'Продукт успешно обновлен!');
+    }
+
+    public function delete_product($id)
+    {
+        $product = Product::findOrFail($id);
+
+        if ($product->img_product) {
+            $oldPath = str_replace('/storage/', 'public/', $product->img_product);
+            Storage::delete($oldPath);
+        }
+
+        $product->delete();
+        return redirect()->route('admin.products')->with('success', 'Продукт успешно удален!');
+    }
 }

@@ -3,12 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class HomeController extends Controller
 {
+     public function index()
+    {
+        $products = Product::all();
+        $categories = Category::all();
+
+        return view('index', compact('products', 'categories'));
+    }
     public function authorization(){
         return view('authorization');
     }
@@ -43,7 +52,7 @@ class HomeController extends Controller
 
     public function login(Request $request){
         $valid = $request->validate([
-            'email' => ['required', 'string','email', 'unique:users,email'],
+            'email' => ['required', 'string','email'],
             'password' => ['required', 'string']
         ], [
             'required' => 'Это поле обязательно должно быть заполнено',
