@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{asset('css/user-forms.css')}}">
 </head>
 <body>
-    <button class="back-btn">НАЗАД</button>
+    <a href="{{route("index")}}" class="back-btn">НАЗАД</a>
     <div class="forms-layout">
         @yield('content')
     </div>

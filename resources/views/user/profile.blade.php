@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{asset('css/main.css')}}">
 </head>
 <body>
-    <div class="btn-back">Назад</div>
+    <a href="{{route('index')}}" class="btn-back">Назад</a>
     <header>
         <div class="header-img">
             <div class="header-inf"></div>
@@ -18,9 +18,7 @@
     <h2 class="profile-title">Номер вашего заказа:</h2>
 
     <div class="order-profcontainer">
-        <!-- Вся карточка активного заказа -->
         <div class="order-back">
-            <!-- Верхняя часть: Линия и круги -->
             <div class="upper">
                 <div class="hrs"></div>
                 <div class="circle1"><p>в обработке</p></div>
@@ -29,7 +27,6 @@
                 <div class="circle4"><p>выдан</p></div>
             </div>
 
-            <!-- Нижняя часть: Информация внутри той же карточки -->
             <div class="downer">
                 <p>Способ оплаты: Цена</p>
                 <div class="blocks">
@@ -39,9 +36,9 @@
                     <div class="imgprof-placeholder"></div>
                 </div>
             </div>
-        </div> <!-- Конец order-back -->
+        </div>
 
-        <button class="cart-order">Корзина</button>
+        <a href="{{route('user.cart')}}" class="cart-order">Корзина</a>
     </div>
 
     <h2 class="profile-title">Ваши предыдущие заказы:</h2>

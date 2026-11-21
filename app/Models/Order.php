@@ -9,8 +9,14 @@ class Order extends Model
 {
     use HasFactory;
     protected $fillable = [
-            'cart_id',
+            'user_id',
+            'items',
             'status_order_id',
-            'point_id'
+            'point_id',
+            'total_price'
         ];
+
+    protected $casts = [
+        'items' => 'array',
+    ];
 }

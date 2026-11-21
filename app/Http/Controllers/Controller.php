@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Addon;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\DB;
 
 class Controller extends BaseController
 {
@@ -15,11 +16,21 @@ class Controller extends BaseController
 
     public function index(){
         if (!Auth::check()) {
-            return view('index');
+            $products = DB::table('products')
+            ->join('categories', 'category_id', '=', 'categories.id')
+            ->select('products.*', 'categories.category_name as category_name')
+            ->get();
+            return view('index', compact('products'));
         }
         switch(Auth::user()->role){
             case 'user':
-                return view('index');
+                $products = DB::table('products')
+                ->join('categories', 'category_id', '=', 'categories.id')
+                ->select('products.*', 'categories.category_name as category_name')
+                ->get();
+                
+                $addons = Addon::all();
+                return view('index', compact('products', 'addons'));
 
             case 'admin':
                 return redirect()->route('admin.index');

@@ -376,8 +376,9 @@ class AdminController extends Controller
     public function delete_employee($id)
     {
         $employee = User::findOrFail($id);
-        $employee->delete();
-        return redirect()->route('admin.employee')->with('success', 'Сотрудник успешно удален!');
+        $employee->status_id = 2;
+        $employee->save();
+        return redirect()->route('admin.employee')->with('success', 'Сотрудник успешно уволен!');
     }
 
      public function product()

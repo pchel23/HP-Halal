@@ -15,4 +15,8 @@ class Cart extends Model
             'user_id'
         ];
 
+    protected $casts = [
+        'addons' => 'array',
+    ];
+
 }

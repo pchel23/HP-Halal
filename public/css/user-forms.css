@@ -37,6 +37,7 @@ body {
     cursor: pointer;
     font-size: 14px;
     font-weight: bold;
+    text-decoration: none;
 }
 
 .form-box {
@@ -86,8 +87,8 @@ body {
     font-size: 14px;
 }
 
-.input-field:focus, 
-.comment-area:focus, 
+.input-field:focus,
+.comment-area:focus,
 .code-input:focus {
     box-shadow: 0 0 0 2px #a03c3c;
 }

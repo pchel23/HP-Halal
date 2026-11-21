@@ -3,6 +3,8 @@
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 use App\Http\Middleware\SaveBackUrl;
 use Illuminate\Support\Facades\Route;
 
@@ -12,8 +14,18 @@ Route::get('/authorization', [HomeController::class, 'authorization'])->name('au
 Route::post('/login', [HomeController::class, 'login'])->name('login');
 Route::get('/registration', [HomeController::class, 'registration'])->name('registration');
 Route::post('/user_create', [HomeController::class, 'user_create'])->name('user_create');
-Route::get('/profile', [Controller::class, 'profile'])->name('profile');
+Route::get('/profile', [Controller::class, 'profile'])->name('user.profile');
 Route::post('/profile/logout', [HomeController::class, 'logout'])->name('logout');
+
+//корзина пользователя
+Route::post('/cart/add', [CartController::class, 'add_cart'])->middleware('auth')->name('cart.add');
+Route::get('/cart', [CartController::class, 'cart'])->name('user.cart');
+Route::post('/cart/update', [CartController::class, 'updateAmount'])->name('cart.update');
+Route::post('/cart/delete', [CartController::class, 'deleteItem'])->name('cart.delete');
+Route::post('/cart/point', [CartController::class, 'checkout'])->name('cart.checkout');
+
+//заказы у пользователя
+Route::post('/cart/order', [OrderController::class, 'create'])->name('order.create');
 
 //пути для админа, вызов страничек со списком данных CRUD системы
 Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
