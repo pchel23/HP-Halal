@@ -10,10 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class HomeController extends Controller
 {
-     public function index()
+    public function index()
     {
         $products = DB::table('products')
             ->join('categories', 'category_id', '=', 'categories.id')
@@ -23,15 +24,18 @@ class HomeController extends Controller
 
         return view('index', compact('products', 'addons'));
     }
-    public function authorization(){
+    public function authorization()
+    {
         return view('authorization');
     }
 
-    public function registration(){
+    public function registration()
+    {
         return view('registration');
     }
 
-    public function user_create(Request $request){
+    public function user_create(Request $request)
+    {
         $request->validate([
             'email' => ['required', 'string', 'max:50', 'email', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'max:60', 'confirmed', 'regex:/^[0-9a-zA-Z\.\,\?\!\~\@\&\*\;\:]+$/']
@@ -55,26 +59,34 @@ class HomeController extends Controller
         return redirect()->route('index');
     }
 
-    public function login(Request $request){
+     public function login(Request $request)
+    {
         $valid = $request->validate([
-            'email' => ['required', 'string','email'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string']
         ], [
             'required' => 'Это поле обязательно должно быть заполнено',
             'email.email' => 'Это поле принимает только название электронной почты',
         ]);
 
-        if(Auth::attempt($valid)){
+        if (Auth::attempt($valid)) {
             $request->session()->regenerate();
 
-           switch(Auth::user()->role){
-    case 'user':
-        return redirect()->route('index');
+            $role = Auth::user()->role;
+            $roleValue = $role instanceof \BackedEnum ? $role->value : $role;
 
-    case 'admin':
-        return redirect()->route('admin.categories');
-}
+            switch ($roleValue) {
+                case 'admin':
+                    return redirect()->route('admin.categories');
 
+                case 'worker':
+                case 'employee':
+                    return redirect()->route('worker.orders');
+
+                case 'user':
+                default:
+                    return redirect()->route('index');
+            }
         }
 
         return back()->withErrors([
@@ -82,7 +94,9 @@ class HomeController extends Controller
         ])->onlyInput('email');
     }
 
-    public function logout(Request $request){
+
+    public function logout(Request $request)
+    {
         Auth::logout();
 
         $request->session()->invalidate();
@@ -90,4 +104,72 @@ class HomeController extends Controller
 
         return redirect()->route('index');
     }
+
+    public function edit_profile()
+    {
+        $profile_edit = Auth::user();
+        return view('user/form_edit_profile', compact('profile_edit'));
+    }
+
+
+    public function update_profile(Request $request)
+    {
+        $profile_edit = Auth::user();
+        $request->validate([
+            'email' => [
+                'nullable',
+                'string',
+                'max:50',
+                'email',
+                Rule::unique('users')->ignore($profile_edit->id)
+            ],
+            'password' => [
+                'nullable',
+                'string',
+                'min:8',
+                'max:60',
+                'confirmed',
+                'regex:/^[0-9a-zA-Z\.\,\?\!\~\@\&\*\;\:]+$/',
+                function ($attribute, $value, $fail) use ($profile_edit) {
+                    if (Hash::check($value, $profile_edit->password)) {
+                        $fail('Новый пароль не должен совпадать со старым');
+                    }
+                },
+            ]
+        ], [
+            'password.confirmed' => 'Пароли не совпадают',
+            'email.email' => 'Это поле принимает только название электронной почты',
+            'email.unique' => 'Эта почта уже занята',
+            'email.max' => 'Поле электронной почты не может быть больше 50 символов',
+            'password.max' => 'Поле пароля не может быть больше 60 символов',
+            'password.min' => 'Поле пароля не может быть меньше 8 символов',
+            'regex' => 'В пароле допустимо: латинские буквы, числа и символы (.,?!:;~@&*)'
+        ]);
+
+        $data = [];
+        if ($request->filled('email')) {
+            $data['email'] = $request->email;
+        }
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        if (!empty($data)) {
+            $profile_edit = User::findOrFail(Auth::id());
+            $profile_edit->update($data);
+        }
+        return redirect()->route('user.profile')->with('success', 'Профиль успешно обновлен!');
+    }
+
+        public function workerMenu()
+    {
+        $products = DB::table('products')
+            ->join('categories', 'category_id', '=', 'categories.id')
+            ->select('products.*', 'categories.category_name as category_name')
+            ->get();
+        $addons = Addon::all();
+
+        return view('worker.menu', compact('products', 'addons'));
+    }
+
 }

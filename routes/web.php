@@ -6,6 +6,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Middleware\SaveBackUrl;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RatingController;
 use Illuminate\Support\Facades\Route;
 
 //пути для обычного пользователя
@@ -14,18 +16,42 @@ Route::get('/authorization', [HomeController::class, 'authorization'])->name('au
 Route::post('/login', [HomeController::class, 'login'])->name('login');
 Route::get('/registration', [HomeController::class, 'registration'])->name('registration');
 Route::post('/user_create', [HomeController::class, 'user_create'])->name('user_create');
-Route::get('/profile', [Controller::class, 'profile'])->name('user.profile');
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'profile'])->name('user.profile');
+    Route::get('/profile/edit', [HomeController::class, 'edit_profile'])->name('profile_edit.edit');
+    Route::put('/profile/update', [HomeController::class, 'update_profile'])->name('profile_edit.update');
+});
+
+
+Route::get('/profile', [ProfileController::class, 'profile'])->name('user.profile');
 Route::post('/profile/logout', [HomeController::class, 'logout'])->name('logout');
 
-//корзина пользователя
-Route::post('/cart/add', [CartController::class, 'add_cart'])->middleware('auth')->name('cart.add');
-Route::get('/cart', [CartController::class, 'cart'])->name('user.cart');
-Route::post('/cart/update', [CartController::class, 'updateAmount'])->name('cart.update');
-Route::post('/cart/delete', [CartController::class, 'deleteItem'])->name('cart.delete');
-Route::post('/cart/point', [CartController::class, 'checkout'])->name('cart.checkout');
+Route::middleware('auth')->group(function () {
+    // Общие действия с корзиной и заказом
+    Route::post('/cart/add', [CartController::class, 'add_cart'])->name('cart.add');
+    Route::post('/cart/update', [CartController::class, 'updateAmount'])->name('cart.update');
+    Route::post('/cart/delete', [CartController::class, 'deleteItem'])->name('cart.delete');
+    Route::post('/cart/point', [CartController::class, 'checkout'])->name('cart.checkout');
+    Route::post('/cart/orders', [OrderController::class, 'create'])->name('order.create');
+    //отзыв
+    Route::get('/orders/{order}/review', [ProfileController::class, 'createReview'])->name('reviews.create');
+Route::post('/orders/{order}/review', [ProfileController::class, 'storeReview'])->name('reviews.store');
 
-//заказы у пользователя
-Route::post('/cart/order', [OrderController::class, 'create'])->name('order.create');
+
+    // Страница корзины пользователя
+    Route::get('/cart', [CartController::class, 'cart'])->name('user.cart');
+
+
+    // Страницы сотрудника
+    Route::get('/worker/orders', [OrderController::class, 'workerOrders'])->name('worker.orders');
+    Route::get('/worker/cart', [CartController::class, 'cart'])->name('worker.cart');
+    Route::get('/worker/menu', [HomeController::class, 'workerMenu'])->name('worker.menu');
+   Route::get('/worker/rating', [RatingController::class, 'rating'])->name('worker.rating');
+
+});
+    //смена статуса заказа
+Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+    ->name('orders.updateStatus');
 
 //пути для админа, вызов страничек со списком данных CRUD системы
 Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');

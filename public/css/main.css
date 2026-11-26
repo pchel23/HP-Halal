@@ -518,6 +518,14 @@ footer{
     box-sizing: border-box;
 }
 
+.circle1.active-status,
+.circle2.active-status,
+.circle3.active-status,
+.circle4.active-status {
+    background-color: #4CAF50;
+    color: #fff;
+    border-color: #4CAF50;
+}
 
 
 @media (max-width: 480px) {

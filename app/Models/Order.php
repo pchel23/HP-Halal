@@ -20,3 +20,4 @@ class Order extends Model
         'items' => 'array',
     ];
 }
+ 

@@ -2,18 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
+use App\Models\Addon;
 use App\Models\Cart;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
 {
+    public function workerOrders()
+{
+    $orders = Order::join('status_orders', 'orders.status_order_id', '=', 'status_orders.id')
+        ->select('orders.*', 'status_orders.status_name as status_name')
+        ->orderByDesc('orders.created_at')
+        ->get();
+
+    $addonsMap = Addon::pluck('name_addon', 'id');
+    $statuses = DB::table('status_orders')->pluck('status_name', 'id');
+
+    return view('worker.orders', compact('orders', 'addonsMap', 'statuses'));
+}
+
+
     public function create(Request $request)
     {
-        $data = $request->validate([
-            'point_id' => 'required|integer|exists:points,id',
-        ]);
+        $pointId = $request->input('point_id') ?? Auth::user()->point_id;
+
+        if (!$pointId) {
+            return redirect()->back()->with('error', 'Пожалуйста, выберите точку выдачи');
+        }
 
         $carts = Cart::where('carts.user_id', Auth::id())
             ->join('products', 'carts.product_id', '=', 'products.id')
@@ -44,17 +63,38 @@ class OrderController extends Controller
             ];
         }
 
-
         Order::create([
-            'point_id' => $data['point_id'],
+            'point_id'        => $pointId,
             'status_order_id' => 1,
-            'user_id' => Auth::id(),
-            'items' => $orderItems,
-            'total_price' => $totalOrderPrice,
+            'user_id'         => Auth::id(),
+            'items'           => $orderItems,
+            'total_price'     => $totalOrderPrice,
         ]);
 
         Cart::where('user_id', Auth::id())->delete();
 
+        if (Auth::user()->role === Role::EMPLOYEE) {
+            return redirect()->route('worker.orders')->with('success', 'Заказ успешно оформлен!');
+        }
+
         return redirect()->route('user.profile')->with('success', 'Заказ успешно оформлен!');
     }
+public function updateStatus(Request $request, Order $order)
+{
+    $validated = $request->validate([
+        'status_order_id' => 'required|integer|exists:status_orders,id',
+    ]);
+
+    if ($validated['status_order_id'] < $order->status_order_id) {
+        return back()->with('error', 'Нельзя вернуть статус заказа назад!');
+    }
+
+    $order->update([
+        'status_order_id' => $validated['status_order_id'],
+    ]);
+
+    return back()->with('success', "Статус заказа № {$order->id} обновлён!");
+}
+
+
 }

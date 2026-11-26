@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
 use App\Models\Addon;
 use App\Models\Cart;
 use App\Models\Point;
@@ -84,6 +85,10 @@ class CartController extends Controller
 
         $points = Point::all();
 
+        if (Auth::user()->role === Role::EMPLOYEE) {
+            return view('worker.cart_empl', compact('carts', 'totalCartPrice', 'points'));
+        }
+
         return view('user.cart-user', compact('carts', 'totalCartPrice', 'points'));
     }
 
@@ -128,6 +133,10 @@ class CartController extends Controller
     {
         User::where('id', Auth::id())
             ->update(['point_id' => $request->input('point_id')]);
+
+        if (Auth::user()->role === Role::EMPLOYEE) {
+            return redirect()->route('worker.cart_empl')->with('success', 'Точка выдачи успешно выбрана.');
+        }
 
         return redirect()->route('user.cart')->with('success', 'Точка выдачи успешно выбрана.');
     }
