@@ -20,7 +20,10 @@ class Controller extends BaseController
             ->join('categories', 'category_id', '=', 'categories.id')
             ->select('products.*', 'categories.category_name as category_name')
             ->get();
-            return view('index', compact('products'));
+
+            $categories = DB::table('categories')->get();
+
+            return view('index', compact('products', 'categories'));
         }
         switch(Auth::user()->role){
             case 'user':
@@ -28,9 +31,11 @@ class Controller extends BaseController
                 ->join('categories', 'category_id', '=', 'categories.id')
                 ->select('products.*', 'categories.category_name as category_name')
                 ->get();
-                
+
+                $categories = DB::table('categories')->get();
+
                 $addons = Addon::all();
-                return view('index', compact('products', 'addons'));
+                return view('index', compact('products', 'addons', 'categories'));
 
             case 'admin':
                 return redirect()->route('admin.index');

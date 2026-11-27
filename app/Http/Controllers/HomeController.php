@@ -22,7 +22,8 @@ class HomeController extends Controller
             ->get();
         $addons = Addon::all();
 
-        return view('index', compact('products', 'addons'));
+        $categories = DB::table('categories')->get();
+        return view('index', compact('products', 'addons', 'categories'));
     }
     public function authorization()
     {
@@ -169,7 +170,9 @@ class HomeController extends Controller
             ->get();
         $addons = Addon::all();
 
-        return view('worker.menu', compact('products', 'addons'));
+        $categories = DB::table('categories')->get();
+
+        return view('worker.menu', compact('products', 'addons', 'categories'));
     }
 
 }

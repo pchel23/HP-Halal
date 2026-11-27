@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/cart/orders', [OrderController::class, 'create'])->name('order.create');
     //отзыв
     Route::get('/orders/{order}/review', [ProfileController::class, 'createReview'])->name('reviews.create');
-Route::post('/orders/{order}/review', [ProfileController::class, 'storeReview'])->name('reviews.store');
+    Route::post('/orders/{order}/review', [ProfileController::class, 'storeReview'])->name('reviews.store');
 
 
     // Страница корзины пользователя
@@ -46,10 +46,9 @@ Route::post('/orders/{order}/review', [ProfileController::class, 'storeReview'])
     Route::get('/worker/orders', [OrderController::class, 'workerOrders'])->name('worker.orders');
     Route::get('/worker/cart', [CartController::class, 'cart'])->name('worker.cart');
     Route::get('/worker/menu', [HomeController::class, 'workerMenu'])->name('worker.menu');
-   Route::get('/worker/rating', [RatingController::class, 'rating'])->name('worker.rating');
-
+    Route::get('/worker/rating', [RatingController::class, 'rating'])->name('worker.rating');
 });
-    //смена статуса заказа
+//смена статуса заказа
 Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
     ->name('orders.updateStatus');
 
@@ -77,7 +76,6 @@ Route::middleware([SaveBackUrl::class])->group(function () {
 
     Route::get('/admin/product/form_add', [AdminController::class, 'form_product'])->name('form_product');
     Route::get('/admin/product/{id}/edit', [AdminController::class, 'edit_product'])->name('admin.product.edit');
-
 });
 
 //пути для админа, запрос CRUD системы для категорий
@@ -104,4 +102,3 @@ Route::delete('/admin/employee/{id}', [AdminController::class, 'delete_employee'
 Route::post('/admin/product', [AdminController::class, 'add_product'])->name('admin.product.store');
 Route::put('/admin/product/{id}', [AdminController::class, 'update_product'])->name('admin.product.update');
 Route::delete('/admin/product/{id}', [AdminController::class, 'delete_product'])->name('admin.product.delete');
-

@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Корзина</title>
     <link rel="stylesheet" href="{{asset('css/cart-user.css')}}">
+    <script src="{{ asset('js/catalog.js') }}" defer></script>
     <script src="{{ asset('js/cart.js') }}" defer></script>
 </head>
 <body>
@@ -44,11 +45,7 @@
         @endforelse
     </div>
 
-    <div class="pagination">
-        <div class="page-btn active">1</div>
-        <div class="page-btn">2</div>
-        <div class="page-btn">3</div>
-    </div>
+    <div class="pagination" id="paginationContainer"></div>
 
     <div class="price">
         <button class="checkout-btn" id="checkoutOpenBtn">СДЕЛАТЬ ЗАКАЗ</button>

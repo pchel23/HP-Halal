@@ -6,6 +6,7 @@
     <title>@yield('title')</title>
     <link rel="stylesheet" href="{{ asset('css/shell.css') }}">
     <link rel="stylesheet" href="{{ asset('css/products.css') }}">
+    <script src="{{ asset('js/catalog.js') }}" defer></script>
 </head>
 <body>
     <aside class="sidebar">
@@ -25,8 +26,6 @@
                 Список продуктов
             </a>
 
-            <a href="#" class="sidebar-item">Поступившие заказы</a>
-
             <a href="{{ route('admin.points') }}"
                class="sidebar-item {{ request()->routeIs('admin.points', 'form_point', 'admin.point.*') ? 'active' : '' }}">
                 Точки продажи
@@ -34,7 +33,6 @@
 
             <a href="#" class="sidebar-item">Статистика</a>
             <a href="#" class="sidebar-item">Отчетность</a>
-            <a href="#" class="sidebar-item">Отзывы</a>
 
             <a href="{{ route('admin.employee') }}"
                class="sidebar-item {{ request()->routeIs('admin.employee', 'form_employee', 'admin.employee.*') ? 'active' : '' }}">

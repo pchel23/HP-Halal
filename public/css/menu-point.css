@@ -60,35 +60,68 @@ body {
     cursor: pointer;
 }
 
-.categories {
+.category-wrapper {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin-top: -15px;
+    max-width: 1200px;
+    margin: -18px auto 15px;
+    padding: 0 15px;
     position: relative;
     z-index: 3;
+}
+
+.category-list {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     overflow-x: auto;
-    padding: 0 10px 10px;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 5px 2px;
+}
+
+.category-list::-webkit-scrollbar {
+    display: none;
 }
 
 .category-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
     background-color: #9e2a2b;
     color: #fff;
-    border: none;
-    padding: 8px 16px;
+    border: 2px solid #9e2a2b;
+    padding: 8px 18px;
     border-radius: 20px;
-    font-size: 12px;
-    white-space: nowrap;
+    font-size: 13px;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: 0.2s;
+}
+
+.category-btn.active {
+    background-color: #fff;
+    color: #9e2a2b;
 }
 
 .arrow {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #9e2a2b;
     color: #9e2a2b;
-    font-size: 20px;
+    font-size: 16px;
     cursor: pointer;
-    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.arrow.hidden {
+    opacity: 0.3;
+    pointer-events: none;
 }
 
 .content {
@@ -146,6 +179,33 @@ body {
     background-size: contain;
     background-repeat: no-repeat;
     pointer-events: none;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+}
+
+.page-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 1px solid #8b2a2a;
+    color: #8b2a2a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    background-color: #fff;
+}
+
+.page-btn.active {
+    background-color: #8b2a2a;
+    color: #fff;
 }
 
 @media (max-width: 600px) {

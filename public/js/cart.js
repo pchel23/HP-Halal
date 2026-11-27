@@ -90,4 +90,10 @@ document.addEventListener('DOMContentLoaded', () => {
             checkoutModal.classList.remove('active')
         );
     };
+
+    const cartCatalog = new CatalogManager({
+        itemSelector: '.product-card',
+        paginationSelector: '#paginationContainer',
+        itemsPerPage: 8
+    });
 });
