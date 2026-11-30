@@ -13,17 +13,17 @@ use Illuminate\Support\Facades\Auth;
 class OrderController extends Controller
 {
     public function workerOrders()
-{
-    $orders = Order::join('status_orders', 'orders.status_order_id', '=', 'status_orders.id')
-        ->select('orders.*', 'status_orders.status_name as status_name')
-        ->orderByDesc('orders.created_at')
-        ->get();
+    {
+        $orders = Order::join('status_orders', 'orders.status_order_id', '=', 'status_orders.id')
+            ->select('orders.*', 'status_orders.status_name as status_name')
+            ->orderByDesc('orders.created_at')
+            ->get();
 
-    $addonsMap = Addon::pluck('name_addon', 'id');
-    $statuses = DB::table('status_orders')->pluck('status_name', 'id');
+        $addonsMap = Addon::pluck('name_addon', 'id');
+        $statuses = DB::table('status_orders')->pluck('status_name', 'id');
 
-    return view('worker.orders', compact('orders', 'addonsMap', 'statuses'));
-}
+        return view('worker.orders', compact('orders', 'addonsMap', 'statuses'));
+    }
 
 
     public function create(Request $request)
@@ -79,22 +79,22 @@ class OrderController extends Controller
 
         return redirect()->route('user.profile')->with('success', 'Заказ успешно оформлен!');
     }
-public function updateStatus(Request $request, Order $order)
-{
-    $validated = $request->validate([
-        'status_order_id' => 'required|integer|exists:status_orders,id',
-    ]);
+    public function updateStatus(Request $request, Order $order)
+    {
+        $this->authorize('updateStatus', $order);
+        
+        $validated = $request->validate([
+            'status_order_id' => 'required|integer|exists:status_orders,id',
+        ]);
 
-    if ($validated['status_order_id'] < $order->status_order_id) {
-        return back()->with('error', 'Нельзя вернуть статус заказа назад!');
+        if ($validated['status_order_id'] < $order->status_order_id) {
+            return back()->with('error', 'Нельзя вернуть статус заказа назад!');
+        }
+
+        $order->update([
+            'status_order_id' => $validated['status_order_id'],
+        ]);
+
+        return back()->with('success', "Статус заказа № {$order->id} обновлён!");
     }
-
-    $order->update([
-        'status_order_id' => $validated['status_order_id'],
-    ]);
-
-    return back()->with('success', "Статус заказа № {$order->id} обновлён!");
-}
-
-
 }

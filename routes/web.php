@@ -16,15 +16,15 @@ Route::get('/authorization', [HomeController::class, 'authorization'])->name('au
 Route::post('/login', [HomeController::class, 'login'])->name('login');
 Route::get('/registration', [HomeController::class, 'registration'])->name('registration');
 Route::post('/user_create', [HomeController::class, 'user_create'])->name('user_create');
+Route::get('/verify-email', [HomeController::class, 'showVerifyForm'])->name('verify.form');
+Route::post('/verify-email', [HomeController::class, 'verifyCode'])->name('verify.code');
+Route::post('/verify-email/resend', [HomeController::class, 'resendCode'])->name('verify.resend');
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'profile'])->name('user.profile');
     Route::get('/profile/edit', [HomeController::class, 'edit_profile'])->name('profile_edit.edit');
     Route::put('/profile/update', [HomeController::class, 'update_profile'])->name('profile_edit.update');
+    Route::post('/profile/logout', [HomeController::class, 'logout'])->name('logout');
 });
-
-
-Route::get('/profile', [ProfileController::class, 'profile'])->name('user.profile');
-Route::post('/profile/logout', [HomeController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
     // Общие действия с корзиной и заказом
@@ -37,21 +37,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/review', [ProfileController::class, 'createReview'])->name('reviews.create');
     Route::post('/orders/{order}/review', [ProfileController::class, 'storeReview'])->name('reviews.store');
 
-
     // Страница корзины пользователя
     Route::get('/cart', [CartController::class, 'cart'])->name('user.cart');
+});
 
-
+Route::middleware(['auth', 'role:worker,employee,admin'])->group(function () {
     // Страницы сотрудника
     Route::get('/worker/orders', [OrderController::class, 'workerOrders'])->name('worker.orders');
     Route::get('/worker/cart', [CartController::class, 'cart'])->name('worker.cart');
     Route::get('/worker/menu', [HomeController::class, 'workerMenu'])->name('worker.menu');
     Route::get('/worker/rating', [RatingController::class, 'rating'])->name('worker.rating');
-});
-//смена статуса заказа
-Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
-    ->name('orders.updateStatus');
 
+    //смена статуса заказа
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+});
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
 //пути для админа, вызов страничек со списком данных CRUD системы
 Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
 Route::get('/admin/category', [AdminController::class, 'category'])->name('admin.categories');
@@ -102,3 +103,4 @@ Route::delete('/admin/employee/{id}', [AdminController::class, 'delete_employee'
 Route::post('/admin/product', [AdminController::class, 'add_product'])->name('admin.product.store');
 Route::put('/admin/product/{id}', [AdminController::class, 'update_product'])->name('admin.product.update');
 Route::delete('/admin/product/{id}', [AdminController::class, 'delete_product'])->name('admin.product.delete');
+});

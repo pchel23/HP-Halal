@@ -18,7 +18,8 @@ class User extends Authenticatable
         'password',
         'role',
         'status_id',
-        'point_id'
+        'point_id',
+        'email_verified_at'
     ];
 
     protected $hidden = [

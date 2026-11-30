@@ -35,6 +35,8 @@ class ProfileController extends Controller
 
     public function createReview(Order $order)
     {
+        $this->authorize('leaveReview', $order);
+
         if ($order->user_id !== Auth::id()) {
             abort(403);
         }
@@ -44,6 +46,8 @@ class ProfileController extends Controller
 
     public function storeReview(Request $request, Order $order)
     {
+        $this->authorize('leaveReview', $order);
+
         if ($order->user_id !== Auth::id()) {
             abort(403);
         }

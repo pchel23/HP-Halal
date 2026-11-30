@@ -20,7 +20,7 @@ body {
 }
 
 .sidebar-item {
-    border:none;
+    border: none;
     padding: 18px 20px;
     border-bottom: 1px solid #e59a2f;
     font-size: 14px;
@@ -31,6 +31,7 @@ body {
     width: 100%;
     text-align: start;
 }
+
 .sidebar-item-role {
     padding: 18px 20px;
     font-size: 14px;
@@ -38,6 +39,7 @@ body {
     text-decoration: none;
 
 }
+
 .sidebar-item.active {
     background-color: #e5992f;
     color: #8b2a2a;
@@ -221,4 +223,28 @@ body {
 .review-card-text {
     margin: 0;
     font-size: 14px;
+}
+
+.star {
+    color: #ccc;
+    font-size: 28px;
+}
+
+.star.filled {
+    color: #ffc107;
+}
+
+.rating-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.rating-number {
+    font-size: 22px;
+    font-weight: bold;
+}
+.text-review{
+    color: #666;
 }

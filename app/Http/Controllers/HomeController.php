@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\VerificationCodeMail;
 use App\Models\Addon;
 use App\Models\User;
 use App\Models\Product;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class HomeController extends Controller
@@ -51,16 +53,24 @@ class HomeController extends Controller
             'regex' => 'В пароле допустимо: латинские буквы, числа и символы (.,?!:;~@&*)'
         ]);
 
-        $user = User::create([
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+        $code = (string) random_int(10000, 99999);
+
+        session([
+            'pending_verification' => [
+                'type' => 'registration',
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'code' => $code,
+                'expires_at' => now()->addMinutes(10),
+            ]
         ]);
 
-        Auth::login($user);
-        return redirect()->route('index');
+        Mail::to($request->email)->send(new VerificationCodeMail($code));
+
+        return redirect()->route('verify.form');
     }
 
-     public function login(Request $request)
+    public function login(Request $request)
     {
         $valid = $request->validate([
             'email' => ['required', 'string', 'email'],
@@ -148,21 +158,111 @@ class HomeController extends Controller
         ]);
 
         $data = [];
-        if ($request->filled('email')) {
+        if ($request->filled('email') && $request->email !== $profile_edit->email) {
             $data['email'] = $request->email;
         }
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
 
-        if (!empty($data)) {
-            $profile_edit = User::findOrFail(Auth::id());
-            $profile_edit->update($data);
+        if (empty($data)) {
+            return redirect()->route('user.profile');
         }
-        return redirect()->route('user.profile')->with('success', 'Профиль успешно обновлен!');
+
+        $targetEmail = $data['email'] ?? $profile_edit->email;
+        $code = (string) random_int(10000, 99999);
+
+        session([
+            'pending_verification' => [
+                'type' => 'profile_update',
+                'user_id' => $profile_edit->id,
+                'email' => $targetEmail,
+                'update_data' => $data,
+                'code' => $code,
+                'expires_at' => now()->addMinutes(10),
+            ]
+        ]);
+
+        Mail::to($targetEmail)->send(new VerificationCodeMail($code));
+
+        return redirect()->route('verify.form');
     }
 
-        public function workerMenu()
+    public function showVerifyForm()
+    {
+        if (!session()->has('pending_verification')) {
+            return redirect()->route('index');
+        }
+
+        return view('accept-email');
+    }
+
+    public function verifyCode(Request $request)
+    {
+        $request->validate([
+            'code' => ['required', 'digits:5'],
+        ], [
+            'code.required' => 'Введите код из письма',
+            'code.digits' => 'Код должен состоять из 5 цифр',
+        ]);
+
+        $pending = session('pending_verification');
+
+        if (!$pending) {
+            return redirect()->route('index');
+        }
+
+        if (now()->greaterThan($pending['expires_at'])) {
+            session()->forget('pending_verification');
+            $redirectRoute = ($pending['type'] ?? '') === 'profile_update' ? 'user.profile' : 'authorization';
+            return redirect()->route($redirectRoute)->withErrors(['email' => 'Срок действия кода истёк. Попробуйте снова.']);
+        }
+
+        if ($request->code !== $pending['code']) {
+            return back()->withErrors(['code' => 'Неверный код подтверждения. Проверьте письмо.']);
+        }
+
+        if (($pending['type'] ?? '') === 'profile_update') {
+            $user = User::findOrFail($pending['user_id']);
+            $updateData = $pending['update_data'];
+            if (isset($updateData['email'])) {
+                $updateData['email_verified_at'] = now();
+            }
+            $user->update($updateData);
+
+            session()->forget('pending_verification');
+            return redirect()->route('user.profile')->with('success', 'Профиль успешно обновлен!');
+        }
+
+        $user = User::create([
+            'email' => $pending['email'],
+            'password' => $pending['password'],
+            'email_verified_at' => now(),
+        ]);
+
+        session()->forget('pending_verification');
+        Auth::login($user);
+
+        return redirect()->route('index');
+    }
+
+    public function resendCode()
+    {
+        $pending = session('pending_verification');
+        if (!$pending) {
+            return redirect()->route('index');
+        }
+
+        $newCode = (string) random_int(10000, 99999);
+        $pending['code'] = $newCode;
+        $pending['expires_at'] = now()->addMinutes(10);
+        session(['pending_verification' => $pending]);
+
+        Mail::to($pending['email'])->send(new VerificationCodeMail($newCode));
+        return back()->with('success', 'Новый код отправлен на вашу почту.');
+    }
+
+    public function workerMenu()
     {
         $products = DB::table('products')
             ->join('categories', 'category_id', '=', 'categories.id')
@@ -174,5 +274,4 @@ class HomeController extends Controller
 
         return view('worker.menu', compact('products', 'addons', 'categories'));
     }
-
 }
