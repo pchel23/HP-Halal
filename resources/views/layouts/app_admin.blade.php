@@ -31,8 +31,8 @@
                 Точки продажи
             </a>
 
-            <a href="#" class="sidebar-item">Статистика</a>
-            <a href="#" class="sidebar-item">Отчетность</a>
+            <a href="{{ route('admin.statistic') }}" class="sidebar-item">Статистика</a>
+            <a href="{{ route('admin.report') }}" class="sidebar-item">Отчетность</a>
 
             <a href="{{ route('admin.employee') }}"
                class="sidebar-item {{ request()->routeIs('admin.employee', 'form_employee', 'admin.employee.*') ? 'active' : '' }}">

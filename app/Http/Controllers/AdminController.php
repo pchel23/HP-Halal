@@ -9,6 +9,8 @@ use App\Models\Category;
 use App\Models\Point;
 use App\Models\User;
 use App\Models\Product;
+use App\Models\Order;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -586,4 +588,83 @@ class AdminController extends Controller
         $product->delete();
         return redirect()->route('admin.products')->with('success', 'Продукт успешно удален!');
     }
+    public function statistic(Request $request)
+{
+    $month = $request->input('month', now()->month);
+    $year = $request->input('year', now()->year);
+    $orders = Order::whereYear('created_at', $year)
+        ->whereMonth('created_at', $month)
+        ->get();
+
+    $demand = [];
+
+    foreach ($orders as $order) {
+        if (is_array($order->items)) {
+            foreach ($order->items as $item) {
+                $name = $item['name_product'] ?? 'Неизвестный товар';
+                $amount = (int) ($item['amount'] ?? 1);
+
+                if (!isset($demand[$name])) {
+                    $demand[$name] = 0;
+                }
+                $demand[$name] += $amount;
+            }
+        }
+    }
+    arsort($demand);
+    $labels = array_keys($demand);
+    $data = array_values($demand);
+    $totalOrders = $orders->count();
+    $totalRevenue = $orders->sum('total_price');
+
+    return view('admin.statistic', compact(
+        'labels',
+        'data',
+        'month',
+        'year',
+        'totalOrders',
+        'totalRevenue'
+    ));
+}
+public function report(Request $request)
+{
+    $month = $request->input('month', now()->month);
+    $year = $request->input('year', now()->year);
+
+    $orders = Order::where('status_order_id', 4)
+        ->whereYear('created_at', $year)
+        ->whereMonth('created_at', $month)
+        ->orderByDesc('created_at')
+        ->get();
+
+    $addonsMap = \App\Models\Addon::pluck('name_addon', 'id');
+    $totalRevenue = $orders->sum('total_price');
+
+    return view('admin.report', compact('orders', 'month', 'year', 'totalRevenue', 'addonsMap'));
+}
+
+public function downloadReportPdf(Request $request)
+{
+    $month = $request->input('month', now()->month);
+    $year = $request->input('year', now()->year);
+
+    $orders = Order::where('status_order_id', 4)
+        ->whereYear('created_at', $year)
+        ->whereMonth('created_at', $month)
+        ->orderBy('created_at')
+        ->get();
+
+    $addonsMap = \App\Models\Addon::pluck('name_addon', 'id');
+    $totalRevenue = $orders->sum('total_price');
+
+    $months = [
+        1 => 'Январь', 2 => 'Февраль', 3 => 'Март', 4 => 'Апрель',
+        5 => 'Май', 6 => 'Июнь', 7 => 'Июль', 8 => 'Август',
+        9 => 'Сентябрь', 10 => 'Октябрь', 11 => 'Ноябрь', 12 => 'Декабрь'
+    ];
+    $monthName = $months[(int)$month] ?? $month;
+
+    return view('admin.report_pdf', compact('orders', 'monthName', 'year', 'totalRevenue', 'addonsMap'));
+}
+
 }

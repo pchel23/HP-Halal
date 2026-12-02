@@ -77,6 +77,10 @@ Route::middleware([SaveBackUrl::class])->group(function () {
 
     Route::get('/admin/product/form_add', [AdminController::class, 'form_product'])->name('form_product');
     Route::get('/admin/product/{id}/edit', [AdminController::class, 'edit_product'])->name('admin.product.edit');
+
+    Route::get('/admin/report', [AdminController::class, 'report'])->name('admin.report');
+    Route::get('/admin/report/pdf', [AdminController::class, 'downloadReportPdf'])->name('admin.report.pdf');
+    Route::get('/admin/statistic', [AdminController::class, 'statistic'])->name('admin.statistic');
 });
 
 //пути для админа, запрос CRUD системы для категорий
