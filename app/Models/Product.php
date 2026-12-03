@@ -13,6 +13,7 @@ class Product extends Model
         'img_product',
         'description',
         'price',
-        'category_id'
+        'category_id',
+        'delet'
     ];
 }

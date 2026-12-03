@@ -9,10 +9,12 @@ body {
     background-color: #e59a2f;
     display: flex;
     min-height: 100vh;
+    overflow-x: hidden;
 }
 
 .sidebar {
     width: 220px;
+    flex-shrink: 0;
     background-color: #8b2a2a;
     color: #fff;
     display: flex;
@@ -27,17 +29,20 @@ body {
     cursor: pointer;
     color: #fff;
     text-decoration: none;
-    background-color: #ffffff00;
+    background-color: transparent;
     width: 100%;
     text-align: start;
+    display: block;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .sidebar-item-role {
     padding: 18px 20px;
-    font-size: 14px;
-    color: #fff;
-    text-decoration: none;
-
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #fff382;
+    margin-top: auto;
 }
 
 .sidebar-item.active {
@@ -54,6 +59,7 @@ body {
 
 .main-content {
     flex: 1;
+    min-width: 0;
     padding: 30px;
     position: relative;
     display: flex;
@@ -63,7 +69,7 @@ body {
 .main-title {
     color: #8b2a2a;
     text-align: center;
-    font-size: 26px;
+    font-size: clamp(20px, 3vw, 26px);
     margin-bottom: 20px;
     font-weight: bold;
     text-transform: uppercase;
@@ -78,13 +84,15 @@ body {
 .pagination {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 10px;
-    margin-top: 40px;
+    margin-top: 35px;
+    padding-bottom: 60px;
 }
 
 .page-btn {
-    width: 35px;
-    height: 35px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     border: 1px solid #8b2a2a;
     color: #8b2a2a;
@@ -93,32 +101,40 @@ body {
     align-items: center;
     cursor: pointer;
     font-weight: bold;
-    font-size: 16px;
+    font-size: 15px;
     background-color: #fff;
+    transition: 0.2s;
 }
 
-.page-btn.active {
+.page-btn.active,
+.page-btn:hover {
     background-color: #8b2a2a;
     color: #fff;
 }
 
 .add-btn {
     position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 50px;
-    height: 50px;
+    bottom: 25px;
+    right: 25px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background-color: #b2c94e;
     color: #fff;
-    border: none;
     font-size: 30px;
+    line-height: 1;
     cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     text-decoration: none;
+    z-index: 90;
+    transition: transform 0.15s;
+}
+
+.add-btn:active {
+    transform: scale(0.92);
 }
 
 .points-controls {
@@ -126,10 +142,12 @@ body {
     gap: 10px;
     justify-content: center;
     flex-wrap: wrap;
+    margin-bottom: 15px;
 }
 
 .points-sort-select {
     max-width: 240px;
+    width: 100%;
     cursor: pointer;
 }
 
@@ -151,7 +169,6 @@ body {
     color: #999;
 }
 
-
 .not-found-msg {
     display: none;
     text-align: center;
@@ -162,10 +179,11 @@ body {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.55);
     z-index: 1000;
     align-items: center;
     justify-content: center;
+    padding: 15px;
 }
 
 .reviews-modal-overlay.active {
@@ -174,11 +192,11 @@ body {
 
 .reviews-modal-box {
     background: #fff;
-    padding: 25px;
-    border-radius: 5px;
-    width: 90%;
+    padding: 22px;
+    border-radius: 12px;
+    width: 100%;
     max-width: 550px;
-    max-height: 80vh;
+    max-height: 85vh;
     overflow-y: auto;
     position: relative;
     border: 2px solid #8b2a2a;
@@ -186,9 +204,9 @@ body {
 
 .reviews-modal-close {
     position: absolute;
-    top: 15px;
-    right: 20px;
-    font-size: 35px;
+    top: 10px;
+    right: 16px;
+    font-size: 32px;
     cursor: pointer;
     line-height: 1;
     color: #8b2a2a;
@@ -196,6 +214,7 @@ body {
 
 .reviews-modal-title {
     margin-bottom: 15px;
+    padding-right: 25px;
     font-size: 18px;
     color: #8b2a2a;
 }
@@ -208,7 +227,7 @@ body {
 
 .review-card {
     padding: 12px;
-    border-radius: 5px;
+    border-radius: 8px;
     background: #fafafa;
     border: 2px solid #8b2a2a;
 }
@@ -216,6 +235,8 @@ body {
 .review-card-header {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
     margin-bottom: 5px;
     color: #8b2a2a;
 }
@@ -223,11 +244,12 @@ body {
 .review-card-text {
     margin: 0;
     font-size: 14px;
+    line-height: 1.4;
 }
 
 .star {
     color: #ccc;
-    font-size: 28px;
+    font-size: 24px;
 }
 
 .star.filled {
@@ -237,7 +259,8 @@ body {
 .rating-summary {
     display: flex;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-bottom: 15px;
 }
 
@@ -245,6 +268,144 @@ body {
     font-size: 22px;
     font-weight: bold;
 }
-.text-review{
+
+.text-review {
     color: #666;
+}
+
+.list-item.is-deleted {
+    opacity: 0.6;
+}
+
+.badge-deleted {
+    font-size: 0.85em;
+    opacity: 0.75;
+    margin-left: 6px;
+}
+
+.btn-restore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: inherit;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    background-color: #2e7d32;
+    color: #ffffff;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btn-restore:hover {
+    opacity: 0.9;
+}
+
+.custom-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+}
+
+.custom-modal-box.list-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    padding: 28px 24px;
+    margin: 0;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    color: #8b2a2a;
+}
+
+.modal-title {
+    margin: 0 0 12px 0;
+    font-size: 1.2rem;
+    letter-spacing: 0.03em;
+}
+
+.modal-text {
+    margin: 0 0 22px 0;
+    line-height: 1.5;
+}
+
+.custom-modal-actions.item-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+}
+
+.custom-modal-actions button {
+    min-width: 115px;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sidebar form {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    .sidebar-item {
+        width: auto;
+        flex-shrink: 0;
+        padding: 14px 16px;
+        border-bottom: none;
+        border-right: 1px solid rgba(229, 154, 47, 0.4);
+        font-size: 13px;
+    }
+
+    .sidebar-item-role {
+        order: -1;
+        margin-top: 0;
+        padding: 14px 14px;
+        font-size: 11px;
+        background-color: #6d1f1f;
+        border-right: 1px solid #e59a2f;
+        flex-shrink: 0;
+    }
+
+    .main-content {
+        padding: 18px 14px;
+    }
+
+    .add-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 26px;
+        bottom: 18px;
+        right: 18px;
+    }
 }

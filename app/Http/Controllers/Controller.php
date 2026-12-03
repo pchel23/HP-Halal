@@ -14,36 +14,43 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
-    public function index(){
-        if (!Auth::check()) {
-            $products = DB::table('products')
-            ->join('categories', 'category_id', '=', 'categories.id')
+    public function index()
+    {
+        if (Auth::check()) {
+            $role = Auth::user()->role;
+            $roleValue = $role instanceof \BackedEnum ? $role->value : $role;
+
+            if ($roleValue === 'admin') {
+                return redirect()->route('admin.index');
+            }
+
+            if (in_array($roleValue, ['worker', 'employee'], true)) {
+                return redirect()->route('worker.orders');
+            }
+        }
+
+        $products = DB::table('products')
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->where('products.delet', 0)
+            ->where('categories.delet', 0)
             ->select('products.*', 'categories.category_name as category_name')
             ->get();
 
-            $categories = DB::table('categories')->get();
+        $categories = DB::table('categories')
+            ->where('delet', 0)
+            ->get();
 
+        if (!Auth::check()) {
             return view('index', compact('products', 'categories'));
         }
-        switch(Auth::user()->role){
-            case 'user':
-                $products = DB::table('products')
-                ->join('categories', 'category_id', '=', 'categories.id')
-                ->select('products.*', 'categories.category_name as category_name')
-                ->get();
 
-                $categories = DB::table('categories')->get();
+        $addons = Addon::where('delet', 0)->get();
 
-                $addons = Addon::all();
-                return view('index', compact('products', 'addons', 'categories'));
-
-            case 'admin':
-                return redirect()->route('admin.index');
-        }
+        return view('index', compact('products', 'addons', 'categories'));
     }
 
-    public function profile(){
+    public function profile()
+    {
         return view('user.profile');
     }
-
 }

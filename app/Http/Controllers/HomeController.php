@@ -19,14 +19,21 @@ class HomeController extends Controller
     public function index()
     {
         $products = DB::table('products')
-            ->join('categories', 'category_id', '=', 'categories.id')
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->where('products.delet', 0)
+            ->where('categories.delet', 0)
             ->select('products.*', 'categories.category_name as category_name')
             ->get();
-        $addons = Addon::all();
 
-        $categories = DB::table('categories')->get();
+        $addons = Addon::where('delet', 0)->get();
+
+        $categories = DB::table('categories')
+            ->where('delet', 0)
+            ->get();
+
         return view('index', compact('products', 'addons', 'categories'));
     }
+
     public function authorization()
     {
         return view('authorization');
@@ -105,7 +112,6 @@ class HomeController extends Controller
         ])->onlyInput('email');
     }
 
-
     public function logout(Request $request)
     {
         Auth::logout();
@@ -119,9 +125,8 @@ class HomeController extends Controller
     public function edit_profile()
     {
         $profile_edit = Auth::user();
-        return view('user/form_edit_profile', compact('profile_edit'));
+        return view('user.form_edit_profile', compact('profile_edit'));
     }
-
 
     public function update_profile(Request $request)
     {
@@ -265,12 +270,17 @@ class HomeController extends Controller
     public function workerMenu()
     {
         $products = DB::table('products')
-            ->join('categories', 'category_id', '=', 'categories.id')
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->where('products.delet', 0)
+            ->where('categories.delet', 0)
             ->select('products.*', 'categories.category_name as category_name')
             ->get();
-        $addons = Addon::all();
 
-        $categories = DB::table('categories')->get();
+        $addons = Addon::where('delet', 0)->get();
+
+        $categories = DB::table('categories')
+            ->where('delet', 0)
+            ->get();
 
         return view('worker.menu', compact('products', 'addons', 'categories'));
     }

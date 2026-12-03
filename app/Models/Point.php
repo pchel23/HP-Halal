@@ -10,6 +10,7 @@ class Point extends Model
     use HasFactory;
     protected $fillable = [
         'address',
-        'phone_admin'
+        'phone_admin',
+        'delet'
     ];
 }

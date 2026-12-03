@@ -53,58 +53,65 @@ Route::middleware(['auth', 'role:worker,employee,admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-//пути для админа, вызов страничек со списком данных CRUD системы
-Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
-Route::get('/admin/category', [AdminController::class, 'category'])->name('admin.categories');
-Route::get('/admin/point', [AdminController::class, 'point'])->name('admin.points');
-Route::get('/admin/addon', [AdminController::class, 'addons'])->name('admin.addons');
-Route::get('/admin/employee', [AdminController::class, 'employee'])->name('admin.employee');
-Route::get('/admin/product', [AdminController::class, 'product'])->name('admin.products');
+    //пути для админа, вызов страничек со списком данных CRUD системы
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('/admin/category', [AdminController::class, 'category'])->name('admin.categories');
+    Route::get('/admin/point', [AdminController::class, 'point'])->name('admin.points');
+    Route::get('/admin/addon', [AdminController::class, 'addons'])->name('admin.addons');
+    Route::get('/admin/employee', [AdminController::class, 'employee'])->name('admin.employee');
+    Route::get('/admin/product', [AdminController::class, 'product'])->name('admin.products');
 
-//пути для админа, только страницы с формами, для кнопки назад!!
-Route::middleware([SaveBackUrl::class])->group(function () {
-    Route::get('/admin/category/form_add', [AdminController::class, 'form_category'])->name('form_category');
-    Route::get('/admin/category/{id}/edit', [AdminController::class, 'edit_category'])->name('admin.category.edit');
+    //пути для админа, только страницы с формами, для кнопки назад!!
+    Route::middleware([SaveBackUrl::class])->group(function () {
+        Route::get('/admin/category/form_add', [AdminController::class, 'form_category'])->name('form_category');
+        Route::get('/admin/category/{id}/edit', [AdminController::class, 'edit_category'])->name('admin.category.edit');
 
-    Route::get('/admin/point/form_add', [AdminController::class, 'form_point'])->name('form_point');
-    Route::get('/admin/point/{id}/edit', [AdminController::class, 'edit_point'])->name('admin.point.edit');
+        Route::get('/admin/point/form_add', [AdminController::class, 'form_point'])->name('form_point');
+        Route::get('/admin/point/{id}/edit', [AdminController::class, 'edit_point'])->name('admin.point.edit');
 
-    Route::get('/admin/addon/form_add', [AdminController::class, 'form_addon'])->name('form_addon');
-    Route::get('/admin/addon/{id}/edit', [AdminController::class, 'edit_addon'])->name('admin.addon.edit');
+        Route::get('/admin/addon/form_add', [AdminController::class, 'form_addon'])->name('form_addon');
+        Route::get('/admin/addon/{id}/edit', [AdminController::class, 'edit_addon'])->name('admin.addon.edit');
 
-    Route::get('/admin/employee/form_add', [AdminController::class, 'form_employee'])->name('form_employee');
-    Route::get('/admin/employee/{id}/edit', [AdminController::class, 'edit_employee'])->name('admin.employee.edit');
+        Route::get('/admin/employee/form_add', [AdminController::class, 'form_employee'])->name('form_employee');
+        Route::get('/admin/employee/{id}/edit', [AdminController::class, 'edit_employee'])->name('admin.employee.edit');
 
-    Route::get('/admin/product/form_add', [AdminController::class, 'form_product'])->name('form_product');
-    Route::get('/admin/product/{id}/edit', [AdminController::class, 'edit_product'])->name('admin.product.edit');
+        Route::get('/admin/product/form_add', [AdminController::class, 'form_product'])->name('form_product');
+        Route::get('/admin/product/{id}/edit', [AdminController::class, 'edit_product'])->name('admin.product.edit');
 
-    Route::get('/admin/report', [AdminController::class, 'report'])->name('admin.report');
-    Route::get('/admin/report/pdf', [AdminController::class, 'downloadReportPdf'])->name('admin.report.pdf');
-    Route::get('/admin/statistic', [AdminController::class, 'statistic'])->name('admin.statistic');
-});
+        Route::get('/admin/report', [AdminController::class, 'report'])->name('admin.report');
+        Route::get('/admin/report/pdf', [AdminController::class, 'downloadReportPdf'])->name('admin.report.pdf');
+        Route::get('/admin/statistic', [AdminController::class, 'statistic'])->name('admin.statistic');
+    });
 
-//пути для админа, запрос CRUD системы для категорий
-Route::post('/admin/category', [AdminController::class, 'add_category'])->name('admin.category.store');
-Route::put('/admin/category/{id}', [AdminController::class, 'update_category'])->name('admin.category.update');
-Route::delete('/admin/category/{id}', [AdminController::class, 'delete_category'])->name('admin.category.delete');
+    //пути для админа, запрос CRUD системы для категорий
+    Route::post('/admin/category', [AdminController::class, 'add_category'])->name('admin.category.store');
+    Route::put('/admin/category/{id}', [AdminController::class, 'update_category'])->name('admin.category.update');
+    Route::delete('/admin/category/{id}', [AdminController::class, 'delete_category'])->name('admin.category.delete');
+    Route::patch('/admin/categories/{id}/restore', [AdminController::class, 'restore_category'])->name('admin.category.restore');
 
-//пути для админа, запрос CRUD системы для торговых точек
-Route::post('/admin/point', [AdminController::class, 'add_point'])->name('admin.point.store');
-Route::put('/admin/point/{id}', [AdminController::class, 'update_point'])->name('admin.point.update');
-Route::delete('/admin/point/{id}', [AdminController::class, 'delete_point'])->name('admin.point.delete');
 
-//пути для админа, запрос CRUD системы для дополнений
-Route::post('/admin/addon', [AdminController::class, 'add_addon'])->name('admin.addon.store');
-Route::put('/admin/addon/{id}', [AdminController::class, 'update_addon'])->name('admin.addon.update');
-Route::delete('/admin/addon/{id}', [AdminController::class, 'delete_addon'])->name('admin.addon.delete');
+    //пути для админа, запрос CRUD системы для торговых точек
+    Route::post('/admin/point', [AdminController::class, 'add_point'])->name('admin.point.store');
+    Route::put('/admin/point/{id}', [AdminController::class, 'update_point'])->name('admin.point.update');
+    Route::delete('/admin/point/{id}', [AdminController::class, 'delete_point'])->name('admin.point.delete');
+    Route::patch('/admin/points/{id}/restore', [AdminController::class, 'restore_point'])->name('admin.point.restore');
 
-//пути для админа, запрос CRUD системы для сотрудников
-Route::post('/admin/employee', [AdminController::class, 'add_employee'])->name('admin.employee.store');
-Route::put('/admin/employee/{id}', [AdminController::class, 'update_employee'])->name('admin.employee.update');
-Route::delete('/admin/employee/{id}', [AdminController::class, 'delete_employee'])->name('admin.employee.delete');
+    //пути для админа, запрос CRUD системы для дополнений
+    Route::post('/admin/addon', [AdminController::class, 'add_addon'])->name('admin.addon.store');
+    Route::put('/admin/addon/{id}', [AdminController::class, 'update_addon'])->name('admin.addon.update');
+    Route::delete('/admin/addon/{id}', [AdminController::class, 'delete_addon'])->name('admin.addon.delete');
+    Route::patch('/admin/addons/{id}/restore', [AdminController::class, 'restore_addon'])->name('admin.addon.restore');
 
-//пути для админа, запрос CRUD системы для продуктов
-Route::post('/admin/product', [AdminController::class, 'add_product'])->name('admin.product.store');
-Route::put('/admin/product/{id}', [AdminController::class, 'update_product'])->name('admin.product.update');
-Route::delete('/admin/product/{id}', [AdminController::class, 'delete_product'])->name('admin.product.delete');
+
+    //пути для админа, запрос CRUD системы для сотрудников
+    Route::post('/admin/employee', [AdminController::class, 'add_employee'])->name('admin.employee.store');
+    Route::put('/admin/employee/{id}', [AdminController::class, 'update_employee'])->name('admin.employee.update');
+    Route::delete('/admin/employee/{id}', [AdminController::class, 'delete_employee'])->name('admin.employee.delete');
+    Route::patch('/admin/employee/{id}/restore', [AdminController::class, 'restore_employee'])->name('admin.employee.restore');
+
+    //пути для админа, запрос CRUD системы для продуктов
+    Route::post('/admin/product', [AdminController::class, 'add_product'])->name('admin.product.store');
+    Route::put('/admin/product/{id}', [AdminController::class, 'update_product'])->name('admin.product.update');
+    Route::delete('/admin/product/{id}', [AdminController::class, 'delete_product'])->name('admin.product.delete');
+    Route::patch('/admin/products/{id}/restore', [AdminController::class, 'restore_product'])->name('admin.product.restore');
 });

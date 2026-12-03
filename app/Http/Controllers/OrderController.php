@@ -6,15 +6,17 @@ use App\Enums\Role;
 use App\Models\Addon;
 use App\Models\Cart;
 use App\Models\Order;
+use App\Models\Point;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
     public function workerOrders()
     {
-        $orders = Order::join('status_orders', 'orders.status_order_id', '=', 'status_orders.id')
+        $orders = Order::where('orders.delet', 0)
+            ->join('status_orders', 'orders.status_order_id', '=', 'status_orders.id')
             ->select('orders.*', 'status_orders.status_name as status_name')
             ->orderByDesc('orders.created_at')
             ->get();
@@ -25,7 +27,6 @@ class OrderController extends Controller
         return view('worker.orders', compact('orders', 'addonsMap', 'statuses'));
     }
 
-
     public function create(Request $request)
     {
         $pointId = $request->input('point_id') ?? Auth::user()->point_id;
@@ -34,41 +35,66 @@ class OrderController extends Controller
             return redirect()->back()->with('error', 'Пожалуйста, выберите точку выдачи');
         }
 
+        $pointExists = Point::where('id', $pointId)
+            ->where('delet', 0)
+            ->exists();
+
+        if (!$pointExists) {
+            return redirect()->back()->with('error', 'Выбранная точка выдачи недоступна. Пожалуйста, выберите другую.');
+        }
+
         $carts = Cart::where('carts.user_id', Auth::id())
             ->join('products', 'carts.product_id', '=', 'products.id')
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->where('products.delet', 0)
+            ->where('categories.delet', 0)
             ->select('carts.*', 'products.name_product', 'products.price')
             ->get();
 
         if ($carts->isEmpty()) {
-            return redirect()->back()->with('error', 'Корзина пуста');
+            return redirect()->back()->with('error', 'Корзина пуста или выбранные товары больше не доступны');
         }
+
+        $allAddonIds = $carts->pluck('addons')
+            ->flatten()
+            ->filter()
+            ->unique()
+            ->values();
+
+        $activeAddonIds = Addon::whereIn('id', $allAddonIds)
+            ->where('delet', 0)
+            ->pluck('id')
+            ->all();
 
         $orderItems = [];
         $totalOrderPrice = 0;
 
         foreach ($carts as $cart) {
-            $addonsCount = is_array($cart->addons) ? count($cart->addons) : 0;
-            $singlePrice = $cart->price + ($addonsCount * 40);
+            $rawAddons = is_array($cart->addons) ? $cart->addons : [];
+            $validAddons = array_values(array_intersect($rawAddons, $activeAddonIds));
+
+            $singlePrice = $cart->price + (count($validAddons) * 40);
             $itemTotal = $singlePrice * $cart->amount;
 
             $totalOrderPrice += $itemTotal;
 
             $orderItems[] = [
-                'product_id'   => $cart->product_id,
+                'product_id' => $cart->product_id,
                 'name_product' => $cart->name_product,
-                'addons'       => $cart->addons ?? [],
-                'amount'       => $cart->amount,
+                'addons' => $validAddons,
+                'amount' => $cart->amount,
                 'single_price' => $singlePrice,
-                'total_price'  => $itemTotal,
+                'total_price' => $itemTotal,
             ];
         }
 
         Order::create([
-            'point_id'        => $pointId,
+            'point_id' => $pointId,
             'status_order_id' => 1,
-            'user_id'         => Auth::id(),
-            'items'           => $orderItems,
-            'total_price'     => $totalOrderPrice,
+            'user_id' => Auth::id(),
+            'items' => $orderItems,
+            'total_price' => $totalOrderPrice,
+            'delet' => 0,
         ]);
 
         Cart::where('user_id', Auth::id())->delete();
@@ -79,10 +105,11 @@ class OrderController extends Controller
 
         return redirect()->route('user.profile')->with('success', 'Заказ успешно оформлен!');
     }
+
     public function updateStatus(Request $request, Order $order)
     {
         $this->authorize('updateStatus', $order);
-        
+
         $validated = $request->validate([
             'status_order_id' => 'required|integer|exists:status_orders,id',
         ]);

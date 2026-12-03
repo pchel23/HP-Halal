@@ -15,7 +15,11 @@
     </div>
     <div class="list-container">
         @forelse($users as $user)
-            <div class="list-item user-item" data-name="{{ $user->name }}"
+            @php
+                $isDismissed = (int) $user->status_id === 2;
+            @endphp
+
+            <div class="list-item user-item {{ $isDismissed ? 'is-deleted' : '' }}" data-name="{{ $user->name }}"
                 data-category="{{ $user->point_id }}">
                 <div class="item-info">
                     <strong>№ {{ $user->id }}:</strong>
@@ -25,11 +29,24 @@
                 </div>
                 <div class="item-actions">
                     <a href="{{ route('admin.employee.edit', $user->id) }}" class="btn-edit">Редактировать</a>
-                    <form action="{{ route('admin.employee.delete', $user->id) }}" method="POST" ...>
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-delete">Удалить</button>
-                    </form>
+
+                    @if(!$isDismissed)
+                        <form action="{{ route('admin.employee.delete', $user->id) }}" method="POST" class="delete-form">
+                            @csrf
+                            @method('DELETE')
+                            <button type="button"
+                                    class="btn-delete js-open-delete-modal"
+                                    data-employee-name="{{ $user->name }}">
+                                Удалить
+                            </button>
+                        </form>
+                    @else
+                        <form action="{{ route('admin.employee.restore', $user->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn-restore">Восстановить</button>
+                        </form>
+                    @endif
                 </div>
             </div>
         @empty
@@ -45,6 +62,17 @@
 
     <a href="{{ route('form_employee') }}" class="add-btn">+</a>
 
+    <div id="deleteConfirmModal" class="custom-modal-overlay" style="display: none;">
+        <div class="custom-modal-box list-item">
+            <h3 class="modal-title">ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ</h3>
+            <p class="modal-text">Вы точно хотите удалить сотрудника <strong id="modalEmployeeName"></strong>?</p>
+            <div class="custom-modal-actions item-actions">
+                <button type="button" id="cancelDeleteBtn" class="btn-edit">Отмена</button>
+                <button type="button" id="confirmDeleteBtn" class="btn-delete">Удалить</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             new CatalogManager({
@@ -55,6 +83,40 @@
                 notFoundSelector: '#notFoundMsg',
                 itemsPerPage: 5
             });
+
+            const modal = document.getElementById('deleteConfirmModal');
+            const modalEmployeeName = document.getElementById('modalEmployeeName');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            const cancelBtn = document.getElementById('cancelDeleteBtn');
+            let formToSubmit = null;
+
+            document.querySelectorAll('.js-open-delete-modal').forEach(button => {
+                button.addEventListener('click', () => {
+                    formToSubmit = button.closest('form');
+                    modalEmployeeName.textContent = `«${button.dataset.employeeName}»`;
+                    modal.style.display = 'flex';
+                });
+            });
+
+            cancelBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                formToSubmit = null;
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                if (formToSubmit) {
+                    formToSubmit.submit();
+                }
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    formToSubmit = null;
+                }
+            });
         });
     </script>
 @endsection
+
+

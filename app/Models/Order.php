@@ -13,11 +13,11 @@ class Order extends Model
             'items',
             'status_order_id',
             'point_id',
-            'total_price'
+            'total_price',
+            'delet'
         ];
 
     protected $casts = [
         'items' => 'array',
     ];
 }
- 

@@ -15,20 +15,37 @@
     </div>
     <div class="list-container">
         @forelse($addons as $addon)
-            <div class="list-item addon-item" data-name="{{ $addon->name_addon }}"
-                data-category="{{ $addon->category_id }}">
+            <div class="list-item addon-item {{ $addon->delet ? 'is-deleted' : '' }}"
+                 data-name="{{ $addon->name_addon }}"
+                 data-category="{{ $addon->category_id }}">
                 <div class="item-info">
                     <strong>№ {{ $addon->id }}:</strong>
                     <span>название: {{ $addon->name_addon }}</span>
                     <span>категория: {{ $addon->category_name }}</span>
+                    @if($addon->delet)
+                        <span class="badge-deleted">(Удалено)</span>
+                    @endif
                 </div>
                 <div class="item-actions">
                     <a href="{{ route('admin.addon.edit', $addon->id) }}" class="btn-edit">Редактировать</a>
-                    <form action="{{ route('admin.addon.delete', $addon->id) }}" method="POST" ...>
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-delete">Удалить</button>
-                    </form>
+
+                    @if(!$addon->delet)
+                        <form action="{{ route('admin.addon.delete', $addon->id) }}" method="POST" class="delete-form">
+                            @csrf
+                            @method('DELETE')
+                            <button type="button"
+                                    class="btn-delete js-open-delete-modal"
+                                    data-addon-name="{{ $addon->name_addon }}">
+                                Удалить
+                            </button>
+                        </form>
+                    @else
+                        <form action="{{ route('admin.addon.restore', $addon->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn-restore">Восстановить</button>
+                        </form>
+                    @endif
                 </div>
             </div>
         @empty
@@ -44,6 +61,17 @@
 
     <a href="{{ route('form_addon') }}" class="add-btn">+</a>
 
+    <div id="deleteConfirmModal" class="custom-modal-overlay" style="display: none;">
+        <div class="custom-modal-box list-item">
+            <h3 class="modal-title">ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ</h3>
+            <p class="modal-text">Вы точно хотите удалить дополнение <strong id="modalAddonName"></strong>?</p>
+            <div class="custom-modal-actions item-actions">
+                <button type="button" id="cancelDeleteBtn" class="btn-edit">Отмена</button>
+                <button type="button" id="confirmDeleteBtn" class="btn-delete">Удалить</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             new CatalogManager({
@@ -53,6 +81,38 @@
                 paginationSelector: '#paginationContainer',
                 notFoundSelector: '#notFoundMsg',
                 itemsPerPage: 5
+            });
+
+            const modal = document.getElementById('deleteConfirmModal');
+            const modalAddonName = document.getElementById('modalAddonName');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            const cancelBtn = document.getElementById('cancelDeleteBtn');
+            let formToSubmit = null;
+
+            document.querySelectorAll('.js-open-delete-modal').forEach(button => {
+                button.addEventListener('click', () => {
+                    formToSubmit = button.closest('form');
+                    modalAddonName.textContent = `«${button.dataset.addonName}»`;
+                    modal.style.display = 'flex';
+                });
+            });
+
+            cancelBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                formToSubmit = null;
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                if (formToSubmit) {
+                    formToSubmit.submit();
+                }
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    formToSubmit = null;
+                }
             });
         });
     </script>

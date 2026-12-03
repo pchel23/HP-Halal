@@ -19,12 +19,21 @@
     <header>
         <div class="header-img">
             <div class="header-inf">
-
+                <h1 class="header-title">Собери свою идеальную шаурму</h1>
+                <p class="header-desc">Горячий лаваш, сочная начинка и любимые топпинги. Оформите заказ онлайн за минуту
+                    — забирайте без очереди.</p>
             </div>
+
+            <div class="circle"></div>
         </div>
     </header>
     <a href="{{ auth()->check() ? route('user.profile') : route('authorization') }}" class="profil-link">
-        <div class="profil-icon"></div>
+        <div class="profil-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="7" r="4"></circle>
+            <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8H4z"></path>
+        </svg>
+        </div>
     </a>
     <div class="banner">
         <div class="top-controls">

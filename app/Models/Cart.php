@@ -12,7 +12,8 @@ class Cart extends Model
             'product_id',
             'addons',
             'amount',
-            'user_id'
+            'user_id',
+            'delet'
         ];
 
     protected $casts = [

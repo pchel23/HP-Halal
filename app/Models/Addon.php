@@ -10,6 +10,7 @@ class Addon extends Model
     use HasFactory;
     protected $fillable = [
         'name_addon',
-        'category_id'
+        'category_id',
+        'delet'
     ];
 }
