@@ -1,7 +1,6 @@
 @extends('layouts.forms_admin')
 
 @section('title', 'Редактирование точки')
-
 @section('content')
     <h2>Редактирование точки</h2>
 

@@ -1,6 +1,7 @@
 @extends('layouts.app_admin')
 @section('title', 'Точки')
 @section('content')
+@include('layouts.modal')
     <h1 class="main-title">Точки</h1>
 
     <div class="top-controls points-controls">

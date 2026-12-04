@@ -1,7 +1,6 @@
 @extends('layouts.forms_admin')
 
 @section('title', 'Редактирование дополнения')
-
 @section('content')
     <h2>Редактирование дополнения</h2>
     <form method="post" action="{{ route('admin.addon.update', $addon->id) }}">

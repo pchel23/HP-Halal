@@ -7,6 +7,7 @@ use App\Models\Addon;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Point;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,10 @@ class OrderController extends Controller
 
         if (!$pointExists) {
             return redirect()->back()->with('error', 'Выбранная точка выдачи недоступна. Пожалуйста, выберите другую.');
+        }
+
+        if ($request->filled('point_id') && Auth::user()->point_id != $pointId) {
+            User::where('id', Auth::id())->update(['point_id' => $pointId]);
         }
 
         $carts = Cart::where('carts.user_id', Auth::id())

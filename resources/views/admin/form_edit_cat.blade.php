@@ -1,7 +1,6 @@
 @extends('layouts.forms_admin')
 
 @section('title', 'Редактирование категории')
-
 @section('content')
     <h2>Редактирование категории</h2>
     <form method="post" action="{{ route('admin.category.update', $category->id) }}">

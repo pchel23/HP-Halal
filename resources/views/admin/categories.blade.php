@@ -1,6 +1,7 @@
 @extends('layouts.app_admin')
 @section('title', 'Категории')
 @section('content')
+@include('layouts.modal')
     <h1 class="main-title">КАТЕГОРИИ</h1>
     <div class="top-controls">
         <input type="text" id="searchInput" class="search-input" placeholder="Напишите название...">

@@ -22,7 +22,7 @@ Route::post('/verify-email/resend', [HomeController::class, 'resendCode'])->name
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'profile'])->name('user.profile');
     Route::get('/profile/edit', [HomeController::class, 'edit_profile'])->name('profile_edit.edit');
-    Route::put('/profile/update', [HomeController::class, 'update_profile'])->name('profile_edit.update');
+    Route::put('/profile/update', [ProfileController::class, 'update_profile'])->name('profile_edit.update');
     Route::post('/profile/logout', [HomeController::class, 'logout'])->name('logout');
 });
 

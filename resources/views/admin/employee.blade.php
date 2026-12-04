@@ -1,6 +1,7 @@
 @extends('layouts.app_admin')
 @section('title', 'Сотрудники')
 @section('content')
+@include('layouts.modal')
     <h1 class="main-title">СОТРУДНИКИ</h1>
     <div class="top-controls">
         <input type="text" id="searchInput" class="search-input" placeholder="Напишите ФИО сотрудника...">

@@ -1,7 +1,6 @@
 @extends('layouts.forms_admin')
 
 @section('title', 'Редактирование продукта')
-
 @section('content')
     <h2>Редактирование продукта</h2>
     <form method="post" action="{{ route('admin.product.update', $product->id) }}" enctype="multipart/form-data">
@@ -28,7 +27,7 @@
             @error('price')<span class="error-message">{{ $message }}</span>@enderror
 
             <label class="input-label">Описание продукта</label>
-            <input type="text" name="description" class="input-field" value="{{ old('description', $product->description) }}">
+            <input type="textarea" name="description" class="input-field" value="{{ old('description', $product->description) }}">
             @error('description')<span class="error-message">{{ $message }}</span>@enderror
 
             <label class="input-label">Выберите категорию</label>

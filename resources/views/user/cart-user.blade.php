@@ -11,6 +11,11 @@
 </head>
 <body>
     <a href="{{route('user.profile')}}" class="back-btn">НАЗАД</a>
+@if(session('error'))
+    <div style="color: red; font-weight: bold; margin: 10px 0;">
+        {{ session('error') }}
+    </div>
+@endif
 
     <div class="grid-container" id="cartContainer">
         @forelse($carts as $cart)
@@ -75,9 +80,8 @@
                 </form>
             </div>
         @endif
-
-        <div id="selectAddressBlock" style="{{ $userPoint ? 'display: none;' : 'display: block;' }}">
-            <form action="{{ route('cart.checkout') }}" method="POST">
+               <div id="selectAddressBlock" style="{{ $userPoint ? 'display: none;' : 'display: block;' }}">
+            <form action="{{ route('order.create') }}" method="POST">
                 @csrf
                 <h2>Выберите адрес для заказа</h2>
                 <select name="point_id" id="address" required>
@@ -87,9 +91,10 @@
                         </option>
                     @endforeach
                 </select>
-                <button type="submit" class="confirm-btn">Подтвердить</button>
+                <button type="submit" class="confirm-btn">Подтвердить и оформить заказ</button>
             </form>
         </div>
+
         </div>
     </div>
 </body>

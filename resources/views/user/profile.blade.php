@@ -8,14 +8,16 @@
 </head>
 <body>
     <a href="{{ route('index') }}" class="btn-back">Назад</a>
-    <header>
-        <div class="header-img">
-            <div class="header-inf">
-                <a href="{{ route('profile_edit.edit') }}">Редактирование профиля</a>
-            </div>
+   <header>
+    <div class="header-img"></div>
+
+    <div class="circle_prof">
+        <div class="header-info">
+            <a href="{{ route('profile_edit.edit') }}">Редактирование профиля</a>
         </div>
-        <div class="circle"></div>
-    </header>
+    </div>
+</header>
+
 
     @if(!empty($currentOrder))
         <h2 class="profile-title">Номер вашего заказа: № {{ $currentOrder->id }}</h2>

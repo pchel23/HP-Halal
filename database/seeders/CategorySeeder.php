@@ -10,7 +10,7 @@ class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        $categories = ['Классическая шаурма', 'Кофе', 'Десерты', 'Закуски', 'Соки'];
+        $categories = ['Шаурма', 'Кофе', 'Десерты', 'Закуски', 'Соки'];
 
         foreach ($categories as $category) {
             Category::firstOrCreate(['category_name' => $category]);

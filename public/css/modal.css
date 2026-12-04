@@ -1,0 +1,94 @@
+/* Модальное окно успешного действия */
+.success-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 15px;
+    transition: opacity 0.2s ease;
+}
+
+.success-modal-box {
+    background-color: #EBA239;
+    border: 2px solid #8b2a2a;
+    border-radius: 25px;
+    padding: 28px 32px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    color: #3F4305;
+    animation: modalPopIn 0.22s ease-out;
+}
+
+@keyframes modalPopIn {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.success-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    font-weight: bold;
+    color: #8b2a2a;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.success-modal-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px auto;
+    background-color: #3F4305;
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.success-modal-title {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: bold;
+    color: #3F4305;
+}
+
+.success-modal-text {
+    margin: 0 0 20px 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #3F4305;
+}
+
+.success-modal-btn {
+    background-color: #a03c3c;
+    color: #ffffff;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 32px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.success-modal-btn:hover {
+    background-color: #7d1f20;
+}

@@ -1,9 +1,8 @@
  @extends('layouts.app_admin')
 @section('title', 'Статистика')
 @section('content')
+@include('layouts.modal')
     <h1 class="main-title">Статистика спроса</h1>
-
-    <!-- Фильтр по месяцу и году -->
     <form method="GET" action="{{ url()->current() }}" style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
         <label>Месяц:</label>
         <select name="month" onchange="this.form.submit()" style="padding: 6px 10px; border-radius: 5px; border: 1px solid #ccc;">
@@ -30,8 +29,6 @@
             @endfor
         </select>
     </form>
-
-    <!-- Краткая сводка -->
     <div style="display: flex; gap: 20px; margin-bottom: 25px;">
         <div style="padding: 15px 20px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e0e0e0;">
             <div style="font-size: 14px; color: #666;">Заказов за месяц:</div>

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Главная</title>
+    <meta name="description" content="Свежая халяль шаурма с курицей и люля, хрустящая картошка фри, стрипсы, натуральные соки, ароматный кофе и десерты. Удобный онлайн-заказ и быстрый самовывоз из ближайшей точки!">
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <link rel="stylesheet" href="{{ asset('css/card.css') }}">
     <script src="{{ asset('js/catalog.js') }}" defer></script>
@@ -24,7 +25,9 @@
                     — забирайте без очереди.</p>
             </div>
 
-            <div class="circle"></div>
+            <div class="circle">
+
+            </div>
         </div>
     </header>
     <a href="{{ auth()->check() ? route('user.profile') : route('authorization') }}" class="profil-link">
