@@ -17,7 +17,7 @@ return new class extends Migration
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(Order::class)->constrained();
-            $table->string('comment');
+            $table->string('comment')->nullable();
             $table->integer('evaluation');
             $table->timestamps();
         });

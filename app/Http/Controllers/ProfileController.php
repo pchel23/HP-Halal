@@ -20,13 +20,13 @@ class ProfileController extends Controller
             ->where('status_name', '=', 'выдан')
             ->value('id') ?? 4;
 
-        $currentOrder = Order::where('user_id', $userId)
+        $currentOrders = Order::where('user_id', $userId)
             ->where(function ($q) {
                 $q->where('delet', 0)->orWhereNull('delet');
             })
             ->where('status_order_id', '!=', $completedStatusId)
             ->latest()
-            ->first();
+            ->get();
 
         $completedOrders = Order::where('user_id', $userId)
             ->where(function ($q) {
@@ -38,7 +38,7 @@ class ProfileController extends Controller
 
         $productsImages = Product::pluck('img_product', 'id');
 
-        return view('user.profile', compact('currentOrder', 'completedOrders', 'productsImages'));
+        return view('user.profile', compact('currentOrders', 'completedOrders', 'productsImages'));
     }
 
     public function edit_profile()
@@ -52,6 +52,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $request->validate([
+            'name' => ['nullable', 'string', 'min:2', 'max:200', 'regex:/^[а-яёА-ЯЁ\s]+$/u'],
             'email' => ['required', 'string', 'email', 'unique:users,email,' . $user->id],
             'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
             'new_password' => [
@@ -63,6 +64,9 @@ class ProfileController extends Controller
                 'regex:/^[a-zA-Z0-9.,?!:;~@&*]+$/'
             ],
         ], [
+            'name.min' => 'Поле имени не должно содержать меньше 2 символов',
+            'name.max' => 'Поле имени не должно содержать больше 200 символов',
+            'name.reqex' => 'В поле имени допустимы только буквы кириллицы и пробелы',
             'email.required' => 'Поле электронной почты обязательно для заполнения',
             'email.email' => 'Введите корректный адрес электронной почты',
             'email.unique' => 'Эта электронная почта уже занята',
@@ -74,7 +78,6 @@ class ProfileController extends Controller
             'new_password.regex' => 'В пароле допустимы только латинские буквы, цифры и символы (.,?!:;~@&*)',
         ]);
 
-        // Дополнительная проверка по хешу из БД (на случай если в форму ввели старый пароль)
         if ($request->filled('new_password') && Hash::check($request->new_password, $user->password)) {
             return back()
                 ->withErrors(['new_password' => 'Новый пароль не должен совпадать со старым'])
@@ -82,6 +85,7 @@ class ProfileController extends Controller
         }
 
         $user->email = $request->email;
+        $user->name = $request->name;
 
         if ($request->filled('new_password')) {
             $user->password = Hash::make($request->new_password);

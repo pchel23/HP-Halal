@@ -96,10 +96,10 @@ class CartController extends Controller
         $totalCartPrice = $carts->sum('total_price');
 
         $points = Point::where('delet', 0)->get();
-        
-if (Auth::user()->role === Role::EMPLOYEE) {
-    return redirect()->route('worker.cart')->with('success', 'Точка выдачи успешно выбрана.');
-}
+
+        if (Auth::user()->role === Role::EMPLOYEE) {
+            return view('worker.cart_empl', compact('carts', 'totalCartPrice'));
+        }
 
         return view('user.cart-user', compact('carts', 'totalCartPrice', 'points'));
     }
